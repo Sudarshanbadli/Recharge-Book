@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RechargeBook — SB RECHARGES</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0d9488;
+    --teal-light: #14b8a6;
+    --purple: #7c3aed;
+    --purple-light: #a78bfa;
+    --bg-dark: #0a0e27;
+    --bg-card: rgba(20, 25, 55, 0.7);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(ellipse at top left, #1a0b3d 0%, #0a0e27 40%, #041424 100%);
+    color: #e5e7eb;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .font-display { font-family: 'Orbitron', sans-serif; }
+  .glass {
+    background: rgba(20, 25, 55, 0.55);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  .glass-strong {
+    background: rgba(15, 20, 45, 0.85);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #14b8a6 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    background: linear-gradient(135deg, #14b8a6, #a78bfa);
+    border-radius: inherit;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0d9488 0%, #7c3aed 100%);
+    transition: all 0.3s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(124, 58, 237, 0.4);
+  }
+  .btn-ghost {
+    background: rgba(139, 92, 246, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    transition: all 0.2s ease;
+  }
+  .btn-ghost:hover {
+    background: rgba(139, 92, 246, 0.2);
+    border-color: rgba(139, 92, 246, 0.5);
+  }
+  .nav-item {
+    transition: all 0.25s ease;
+    position: relative;
+  }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.2), rgba(124, 58, 237, 0.2));
+    border-color: rgba(167, 139, 250, 0.5);
+  }
+  .nav-item.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 60%;
+    background: linear-gradient(to bottom, #14b8a6, #a78bfa);
+    border-radius: 3px;
+  }
+  .stat-card {
+    transition: all 0.3s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(124, 58, 237, 0.2);
+  }
+  .table-row {
+    transition: background 0.2s ease;
+  }
+  .table-row:hover {
+    background: rgba(139, 92, 246, 0.08);
+  }
+  .modal-overlay {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+  }
+  .modal-content {
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.4s ease; }
+  .input-field {
+    background: rgba(10, 14, 39, 0.6);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    color: #e5e7eb;
+    transition: all 0.2s ease;
+  }
+  .input-field:focus {
+    outline: none;
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    background: rgba(10, 14, 39, 0.8);
+  }
+  .input-field::placeholder { color: #6b7280; }
+  .status-paid { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .status-partial { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+  .status-pending { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+  .scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+  .scrollbar::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #0d9488, #7c3aed); border-radius: 4px; }
+  .glow { box-shadow: 0 0 40px rgba(124, 58, 237, 0.3); }
+  .logo-sb {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+  }
+  @media print {
+    body { background: white; color: black; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .glass, .glass-strong { background: white; border: 1px solid #ccc; box-shadow: none; }
+  }
+  .print-only { display: none; }
+  .tab-active {
+    background: linear-gradient(135deg, #0d9488, #7c3aed);
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<div id="app" class="min-h-screen">
+  <!-- Header -->
+  <header class="glass-strong sticky top-0 z-40 border-b border-purple-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-purple-600 flex items-center justify-center font-display font-black text-white text-lg">SB</div>
+        <div>
+          <h1 class="font-display font-black text-xl gradient-text">RC BOOK</h1>
+          <p class="text-xs text-gray-400 -mt-1">by SB RECHARGES</p>
+        </div>
+      </div>
+      <button onclick="exportData()" class="btn-ghost px-4 py-2 rounded-lg text-sm flex items-center gap-2 no-print">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Export
+      </button>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+    <!-- Sidebar Navigation -->
+    <nav class="lg:w-64 flex-shrink-0 no-print">
+      <div class="glass rounded-2xl p-3 space-y-1 sticky top-24">
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-item active w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 border border-transparent">
+          <span class="text-xl">📊</span>
+          <span class="font-medium">Dashboard</span>
+        </button>
+        <button onclick="navigate('people')" data-nav="people" class="nav-item w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 border border-transparent">
+          <span class="text-xl">👥</span>
+          <span class="font-medium">People</span>
+        </button>
+        <button onclick="navigate('recharges')" data-nav="recharges" class="nav-item w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 border border-transparent">
+          <span class="text-xl">⚡</span>
+          <span class="font-medium">All Recharges</span>
+        </button>
+        <button onclick="navigate('dues')" data-nav="dues" class="nav-item w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 border border-transparent">
+          <span class="text-xl">💰</span>
+          <span class="font-medium">Dues & Payments</span>
+        </button>
+        <button onclick="navigate('reports')" data-nav="reports" class="nav-item w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 border border-transparent">
+          <span class="text-xl">📈</span>
+          <span class="font-medium">Reports</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0">
+      <div id="page-content" class="fade-in"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Modal Container -->
+<div id="modal-root"></div>
+
+<script>
+// ============ DATA LAYER ============
+const STORAGE_KEY = 'rechargebook_data_v1';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { people: [], recharges: [] };
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let DB = loadData();
+
+// ============ UTILITIES ============
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits: 2}); }
+function fmtDate(d) {
+  if (!d) return '-';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+function todayISO() { return new Date().toISOString().split('T')[0]; }
+
+function getStatus(recharge) {
+  const total = Number(recharge.amount) || 0;
+  const paid = Number(recharge.paidBack) || 0;
+  if (paid >= total && total > 0) return 'Paid';
+  if (paid > 0 && paid < total) return 'Partial';
+  return 'Pending';
+}
+
+function getDueAmount(recharge) {
+  const total = Number(recharge.amount) || 0;
+  const paid = Number(recharge.paidBack) || 0;
+  return Math.max(0, total - paid);
+}
+
+function getPersonById(id) { return DB.people.find(p => p.id === id); }
+function getRechargesByPerson(personId) { return DB.recharges.filter(r => r.personId === personId); }
+
+// ============ NAVIGATION ============
+let currentPage = 'dashboard';
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.nav === page);
+  });
+  const content = document.getElementById('page-content');
+  content.classList.remove('fade-in');
+  void content.offsetWidth;
+  content.classList.add('fade-in');
+  renderPage();
+}
+
+// ============ RENDER ROUTER ============
+function renderPage() {
+  const el = document.getElementById('page-content');
+  switch(currentPage) {
+    case 'dashboard': el.innerHTML = renderDashboard(); break;
+    case 'people': el.innerHTML = renderPeople(); break;
+    case 'recharges': el.innerHTML = renderRecharges(); break;
+    case 'dues': el.innerHTML = renderDues(); break;
+    case 'reports': el.innerHTML = renderReports(); setTimeout(initCharts, 50); break;
+  }
+}
+
+// ============ DASHBOARD ============
+function renderDashboard() {
+  const totalRecharges = DB.recharges.length;
+  const totalAmount = DB.recharges.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const totalPaid = DB.recharges.reduce((s, r) => s + (Number(r.paidBack) || 0), 0);
+  const totalDue = totalAmount - totalPaid;
+  const pendingCount = DB.recharges.filter(r => getStatus(r) === 'Pending').length;
+
+  const recent = [...DB.recharges].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 6);
+
+  return `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-3xl font-bold gradient-text">Dashboard</h2>
+          <p class="text-gray-400 text-sm mt-1">Overview of your recharge business</p>
+        </div>
+        <button onclick="openRechargeModal()" class="btn-primary px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 no-print">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Recharge
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="stat-card glass rounded-2xl p-5">
+          <div class="text-gray-400 text-xs uppercase tracking-wider">Total Recharges</div>
+          <div class="text-3xl font-bold mt-2">${totalRecharges}</div>
+          <div class="text-teal-400 text-xs mt-1">📱 transactions</div>
+        </div>
+        <div class="stat-card glass rounded-2xl p-5">
+          <div class="text-gray-400 text-xs uppercase tracking-wider">Total Amount</div>
+          <div class="text-3xl font-bold mt-2 gradient-text">${fmt(totalAmount)}</div>
+          <div class="text-purple-400 text-xs mt-1">💸 disbursed</div>
+        </div>
+        <div class="stat-card glass rounded-2xl p-5">
+          <div class="text-gray-400 text-xs uppercase tracking-wider">Total Collected</div>
+          <div class="text-3xl font-bold mt-2 text-green-400">${fmt(totalPaid)}</div>
+          <div class="text-green-400 text-xs mt-1">✅ received</div>
+        </div>
+        <div class="stat-card glass rounded-2xl p-5">
+          <div class="text-gray-400 text-xs uppercase tracking-wider">Outstanding Due</div>
+          <div class="text-3xl font-bold mt-2 text-amber-400">${fmt(totalDue)}</div>
+          <div class="text-amber-400 text-xs mt-1">⏳ ${pendingCount} pending</div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold">Recent Recharges</h3>
+          <button onclick="navigate('recharges')" class="text-sm text-purple-400 hover:text-purple-300 no-print">View all →</button>
+        </div>
+        ${recent.length === 0 ? `
+          <div class="text-center py-12 text-gray-500">
+            <div class="text-5xl mb-3">📭</div>
+            <p>No recharges yet. Click "Add Recharge" to begin!</p>
+          </div>
+        ` : `
+          <div class="space-y-2">
+            ${recent.map(r => {
+              const person = getPersonById(r.personId);
+              const status = getStatus(r);
+              return `
+                <div class="table-row flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-teal-500/30 to-purple-500/30 flex items-center justify-center text-lg flex-shrink-0">📱</div>
+                    <div class="min-w-0">
+                      <div class="font-medium truncate">${person ? person.name : 'Unknown'}</div>
+                      <div class="text-xs text-gray-400 truncate">${r.mobile} · ${r.operator || '-'}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div class="text-right">
+                      <div class="font-semibold">${fmt(r.amount)}</div>
+                      <div class="text-xs text-gray-400">${fmtDate(r.date)}</div>
+                    </div>
+                    <span class="status-${status.toLowerCase()} px-2.5 py-1 rounded-lg text-xs font-medium">${status}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+// ============ PEOPLE PAGE ============
+function renderPeople() {
+  return `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-3xl font-bold gradient-text">People</h2>
+          <p class="text-gray-400 text-sm mt-1">Manage your contacts</p>
+        </div>
+        <button onclick="openPersonModal()" class="btn-primary px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 no-print">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Person
+        </button>
+      </div>
+
+      ${DB.people.length === 0 ? `
+        <div class="glass rounded-2xl p-12 text-center">
+          <div class="text-6xl mb-4">👥</div>
+          <h3 class="text-xl font-semibold mb-2">No contacts yet</h3>
+          <p class="text-gray-400 mb-4">Add your first person to start tracking recharges</p>
+          <button onclick="openPersonModal()" class="btn-primary px-5 py-2.5 rounded-xl font-semibold no-print">Add Person</button>
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${DB.people.map(p => {
+            const recharges = getRechargesByPerson(p.id);
+            const total = recharges.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const paid = recharges.reduce((s, r) => s + (Number(r.paidBack) || 0), 0);
+            const due = total - paid;
+            return `
+              <div class="stat-card glass rounded-2xl p-5 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-teal-500/10 to-purple-500/10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative">
+                  <div class="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 class="font-bold text-lg">${escapeHtml(p.name)}</h3>
+                      <p class="text-sm text-gray-400">${escapeHtml(p.phone || '')}</p>
+                    </div>
+                    <div class="flex gap-1 no-print">
+                      <button onclick="openPersonModal('${p.id}')" class="p-2 rounded-lg hover:bg-white/10" title="Edit">✏️</button>
+                      <button onclick="deletePerson('${p.id}')" class="p-2 rounded-lg hover:bg-red-500/20" title="Delete">🗑️</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/10">
+                    <div>
+                      <div class="text-xs text-gray-400">Total</div>
+                      <div class="font-semibold text-sm">${fmt(total)}</div>
+                    </div>
+                    <div>
+                      <div class="text-xs text-gray-400">Paid</div>
+                      <div class="font-semibold text-sm text-green-400">${fmt(paid)}</div>
+                    </div>
+                    <div>
+                      <div class="text-xs text-gray-400">Due</div>
+                      <div class="font-semibold text-sm ${due > 0 ? 'text-amber-400' : 'text-green-400'}">${fmt(due)}</div>
+                    </div>
+                  </div>
+                  <button onclick="openHistoryModal('${p.id}')" class="w-full mt-4 btn-ghost py-2 rounded-lg text-sm no-print">View History →</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ============ RECHARGES PAGE ============
+let rechargeFilters = { search: '', operator: '', status: '' };
+
+function renderRecharges() {
+  let filtered = [...DB.recharges];
+  if (rechargeFilters.search) {
+    const s = rechargeFilters.search.toLowerCase();
+    filtered = filtered.filter(r => {
+      const person = getPersonById(r.personId);
+      return (person && person.name.toLowerCase().includes(s)) || (r.mobile || '').includes(s);
+    });
+  }
+  if (rechargeFilters.operator) {
+    filtered = filtered.filter(r => r.operator === rechargeFilters.operator);
+  }
+  if (rechargeFilters.status) {
+    filtered = filtered.filter(r => getStatus(r) === rechargeFilters.status);
+  }
+  filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const operators = [...new Set(DB.recharges.map(r => r.operator).filter(Boolean))];
+
+  return `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-3xl font-bold gradient-text">All Recharges</h2>
+          <p class="text-gray-400 text-sm mt-1">${filtered.length} of ${DB.recharges.length} transactions</p>
+        </div>
+        <button onclick="openRechargeModal()" class="btn-primary px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 no-print">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Recharge
+        </button>
+      </div>
+
+      <div class="glass rounded-2xl p-4 no-print">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <input type="text" placeholder=" Search by name or mobile..." value="${escapeHtml(rechargeFilters.search)}" oninput="rechargeFilters.search=this.value;renderPage()" class="input-field px-4 py-2.5 rounded-xl" />
+          <select onchange="rechargeFilters.operator=this.value;renderPage()" class="input-field px-4 py-2.5 rounded-xl">
+            <option value="">All Operators</option>
+            ${operators.map(o => `<option value="${escapeHtml(o)}" ${rechargeFilters.operator===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}
+          </select>
+          <select onchange="rechargeFilters.status=this.value;renderPage()" class="input-field px-4 py-2.5 rounded-xl">
+            <option value="">All Statuses</option>
+            <option value="Paid" ${rechargeFilters.status==='Paid'?'selected':''}>Paid</option>
+            <option value="Partial" ${rechargeFilters.status==='Partial'?'selected':''}>Partial</option>
+            <option value="Pending" ${rechargeFilters.status==='Pending'?'selected':''}>Pending</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl overflow-hidden">
+        ${filtered.length === 0 ? `
+          <div class="text-center py-16 text-gray-500">
+            <div class="text-5xl mb-3"></div>
+            <p>No recharges found</p>
+          </div>
+        ` : `
+          <div class="overflow-x-auto scrollbar">
+            <table class="w-full">
+              <thead>
+                <tr class="text-left text-xs uppercase tracking-wider text-gray-400 border-b border-white/10">
+                  <th class="px-4 py-3">Person</th>
+                  <th class="px-4 py-3">Mobile</th>
+                  <th class="px-4 py-3">Operator</th>
+                  <th class="px-4 py-3">Amount</th>
+                  <th class="px-4 py-3">Paid</th>
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map(r => {
+                  const person = getPersonById(r.personId);
+                  const status = getStatus(r);
+                  return `
+                    <tr class="table-row border-b border-white/5">
+                      <td class="px-4 py-3 font-medium">${person ? escapeHtml(person.name) : 'Unknown'}</td>
+                      <td class="px-4 py-3 text-gray-300">${escapeHtml(r.mobile || '-')}</td>
+                      <td class="px-4 py-3"><span class="px-2 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-xs">${escapeHtml(r.operator || '-')}</span></td>
+                      <td class="px-4 py-3 font-semibold">${fmt(r.amount)}</td>
+                      <td class="px-4 py-3 text-green-400">${fmt(r.paidBack)}</td>
+                      <td class="px-4 py-3 text-gray-400 text-sm">${fmtDate(r.date)}</td>
+                      <td class="px-4 py-3"><span class="status-${status.toLowerCase()} px-2.5 py-1 rounded-lg text-xs font-medium">${status}</span></td>
+                      <td class="px-4 py-3 no-print">
+                        <div class="flex gap-1">
+                          <button onclick="openRechargeModal('${r.id}')" class="p-1.5 rounded-lg hover:bg-white/10" title="Edit">✏️</button>
+                          <button onclick="deleteRecharge('${r.id}')" class="p-1.5 rounded-lg hover:bg-red-500/20" title="Delete">🗑️</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+// ============ DUES PAGE ============
+function renderDues() {
+  const duesList = DB.recharges
+    .map(r => {
+      const person = getPersonById(r.personId);
+      return { recharge: r, person, due: getDueAmount(r), status: getStatus(r) };
+    })
+    .filter(d => d.due > 0)
+    .sort((a, b) => b.due - a.due);
+
+  const totalDue = duesList.reduce((s, d) => s + d.due, 0);
+
+  return `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-3xl font-bold gradient-text">Dues & Payments</h2>
+          <p class="text-gray-400 text-sm mt-1">Track outstanding amounts</p>
+        </div>
+        <div class="glass px-5 py-2.5 rounded-xl">
+          <div class="text-xs text-gray-400">Total Outstanding</div>
+          <div class="text-xl font-bold text-amber-400">${fmt(totalDue)}</div>
+        </div>
+      </div>
+
+      ${duesList.length === 0 ? `
+        <div class="glass rounded-2xl p-12 text-center">
+          <div class="text-6xl mb-4">🎉</div>
+          <h3 class="text-xl font-semibold mb-2">All caught up!</h3>
+          <p class="text-gray-400">No outstanding dues. Everyone has paid.</p>
+        </div>
+      ` : `
+        <div class="space-y-3">
+          ${duesList.map(d => `
+            <div class="glass rounded-2xl p-5">
+              <div class="flex items-start justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500/30 to-purple-500/30 flex items-center justify-center text-xl">👤</div>
+                  <div>
+                    <h3 class="font-bold text-lg">${d.person ? escapeHtml(d.person.name) : 'Unknown'}</h3>
+                    <p class="text-sm text-gray-400">${escapeHtml(d.recharge.mobile || '')} · ${escapeHtml(d.recharge.operator || '')} · ${fmtDate(d.recharge.date)}</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-gray-400">Outstanding</div>
+                  <div class="text-2xl font-bold text-amber-400">${fmt(d.due)}</div>
+                  <div class="text-xs text-gray-400">of ${fmt(d.recharge.amount)}</div>
+                </div>
+              </div>
+              <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between flex-wrap gap-3">
+                <div class="flex-1 min-w-[200px]">
+                  <div class="text-xs text-gray-400 mb-1">Progress</div>
+                  <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-teal-500 to-purple-500" style="width: ${Math.min(100, (Number(d.recharge.paidBack)/Number(d.recharge.amount))*100)}%"></div>
+                  </div>
+                  <div class="text-xs text-gray-400 mt-1">Paid: ${fmt(d.recharge.paidBack)} / ${fmt(d.recharge.amount)}</div>
+                </div>
+                <div class="flex gap-2 no-print">
+                  <button onclick="openPaymentModal('${d.recharge.id}')" class="btn-primary px-4 py-2 rounded-lg text-sm font-semibold">💵 Mark Paid</button>
+                  <button onclick="openRechargeModal('${d.recharge.id}')" class="btn-ghost px-4 py-2 rounded-lg text-sm">Edit</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// ============ REPORTS PAGE ============
+function renderReports() {
+  // Monthly summary
+  const monthlyMap = {};
+  DB.recharges.forEach(r => {
+    const key = (r.date || '').substring(0, 7);
+    if (!key) return;
+    if (!monthlyMap[key]) monthlyMap[key] = { count: 0, amount: 0, paid: 0 };
+    monthlyMap[key].count++;
+    monthlyMap[key].amount += Number(r.amount) || 0;
+    monthlyMap[key].paid += Number(r.paidBack) || 0;
+  });
+  const monthlyRows = Object.entries(monthlyMap).sort(([a], [b]) => b.localeCompare(a));
+
+  // Operator summary
+  const operatorMap = {};
+  DB.recharges.forEach(r => {
+    const op = r.operator || 'Unknown';
+    if (!operatorMap[op]) operatorMap[op] = { count: 0, amount: 0 };
+    operatorMap[op].count++;
+    operatorMap[op].amount += Number(r.amount) || 0;
+  });
+
+  // Person summary
+  const personMap = {};
+  DB.recharges.forEach(r => {
+    const person = getPersonById(r.personId);
+    const name = person ? person.name : 'Unknown';
+    if (!personMap[name]) personMap[name] = { count: 0, amount: 0, paid: 0 };
+    personMap[name].count++;
+    personMap[name].amount += Number(r.amount) || 0;
+    personMap[name].paid += Number(r.paidBack) || 0;
+  });
+
+  return `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-3xl font-bold gradient-text">Reports</h2>
+          <p class="text-gray-400 text-sm mt-1">Analytics & insights</p>
+        </div>
+        <button onclick="window.print()" class="btn-ghost px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 no-print">
+          🖨️ Print Report
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-semibold mb-4">By Operator</h3>
+          <div style="height: 300px;"><canvas id="operatorChart"></canvas></div>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-semibold mb-4">By Person (Top 10)</h3>
+          <div style="height: 300px;"><canvas id="personChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <h3 class="font-semibold mb-4">Monthly Summary</h3>
+        ${monthlyRows.length === 0 ? `
+          <div class="text-center py-8 text-gray-500">No data yet</div>
+        ` : `
+          <div class="overflow-x-auto scrollbar">
+            <table class="w-full">
+              <thead>
+                <tr class="text-left text-xs uppercase tracking-wider text-gray-400 border-b border-white/10">
+                  <th class="px-4 py-3">Month</th>
+                  <th class="px-4 py-3">Transactions</th>
+                  <th class="px-4 py-3">Total Amount</th>
+                  <th class="px-4 py-3">Collected</th>
+                  <th class="px-4 py-3">Outstanding</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${monthlyRows.map(([m, d]) => `
+                  <tr class="table-row border-b border-white/5">
+                    <td class="px-4 py-3 font-medium">${m}</td>
+                    <td class="px-4 py-3">${d.count}</td>
+                    <td class="px-4 py-3">${fmt(d.amount)}</td>
+                    <td class="px-4 py-3 text-green-400">${fmt(d.paid)}</td>
+                    <td class="px-4 py-3 text-amber-400">${fmt(d.amount - d.paid)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function initCharts() {
+  const operatorMap = {};
+  DB.recharges.forEach(r => {
+    const op = r.operator || 'Unknown';
+    operatorMap[op] = (operatorMap[op] || 0) + (Number(r.amount) || 0);
+  });
+  const personMap = {};
+  DB.recharges.forEach(r => {
+    const person = getPersonById(r.personId);
+    const name = person ? person.name : 'Unknown';
+    personMap[name] = (personMap[name] || 0) + (Number(r.amount) || 0);
+  });
+  const topPersons = Object.entries(personMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+  const chartOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#e5e7eb' } } },
+    scales: {
+      x: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+    }
+  };
+
+  if (document.getElementById('operatorChart')) {
+    new Chart(document.getElementById('operatorChart'), {
+      type: 'bar',
+      data: {
+        labels: Object.keys(operatorMap),
+        datasets: [{
+          label: 'Amount',
+          data: Object.values(operatorMap),
+          backgroundColor: 'rgba(13, 148, 136, 0.6)',
+          borderColor: '#14b8a6',
+          borderWidth: 1
+        }]
+      },
+      options: chartOpts
+    });
+  }
+
+  if (document.getElementById('personChart')) {
+    new Chart(document.getElementById('personChart'), {
+      type: 'bar',
+      data: {
+        labels: topPersons.map(p => p[0]),
+        datasets: [{
+          label: 'Amount',
+          data: topPersons.map(p => p[1]),
+          backgroundColor: 'rgba(124, 58, 237, 0.6)',
+          borderColor: '#a78bfa',
+          borderWidth: 1
+        }]
+      },
+      options: { ...chartOpts, indexAxis: 'y' }
+    });
+  }
+}
+
+// ============ MODALS ============
+function openModal(content) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()">
+      <div class="modal-content glass-strong rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto scrollbar">
+        ${content}
+      </div>
+    </div>
+  `;
+}
+
+function closeModal() {
+  document.getElementById('modal-root').innerHTML = '';
+}
+
+// ============ PERSON MODAL ============
+function openPersonModal(id) {
+  const person = id ? getPersonById(id) : null;
+  const content = `
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-bold gradient-text">${person ? 'Edit Person' : 'Add Person'}</h3>
+        <button onclick="closeModal()" class="p-2 rounded-lg hover:bg-white/10"></button>
+      </div>
+      <form onsubmit="savePerson(event, '${id || ''}')" class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-400 mb-1.5">Full Name *</label>
+          <input type="text" name="name" required value="${person ? escapeHtml(person.name) : ''}" class="input-field w-full px-4 py-2.5 rounded-xl" placeholder="Enter person name" />
+        </div>
+        <div>
+          <label class="block text-sm text-gray-400 mb-1.5">Phone Number</label>
+          <input type="tel" name="phone" value="${person ? escapeHtml(person.phone || '') : ''}" class="input-field w-full px-4 py-2.5 rounded-xl" placeholder="e.g. 9876543210" />
+        </div>
+        <div>
+          <label class="block text-sm text-gray-400 mb-1.5">Notes</label>
+          <textarea name="notes" rows="2" class="input-field w-full px-4 py-2.5 rounded-xl" placeholder="Optional notes...">${person ? escapeHtml(person.notes || '') : ''}</textarea>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeModal()" class="flex-1 btn-ghost py-2.5 rounded-xl font-semibold">Cancel</button>
+          <button type="submit" class="flex-1 btn-primary py-2.5 rounded-xl font-semibold">${person ? 'Update' : 'Add Person'}</button>
+        </div>
+      </form>
+    </div>
+  `;
+  openModal(content);
+}
+
+function savePerson(e, id) {
+  e.preventDefault();
+  const form = e.target;
+  const data = {
+    name: form.name.value.trim(),
+    phone: form.phone.value.trim(),
+    notes: form.notes.value.trim()
+  };
+  if (!data.name) return;
+  if (id) {
+    const idx = DB.people.findIndex(p => p.id === id);
+    if (idx >= 0) DB.people[idx] = { ...DB.people[idx], ...data };
+  } else {
+    DB.people.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
+  }
+  saveData(DB);
+  closeModal();
+  renderPage();
+}
+
+function deletePerson(id) {
+  if (!confirm('Delete this person? Their recharges will also be removed.')) return;
+  DB.people = DB.people.filter(p => p.id !== id);
+  DB.recharges = DB.recharges.filter(r => r.personId !== id);
+  saveData(DB);
+  renderPage();
+}
+
+// ============ RECHARGE MODAL ============
+function openRechargeModal(id) {
+  const recharge = id ? DB.recharges.find(r => r.id === id) : null;
+  const content = `
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-bold gradient-text">${recharge ? 'Edit Recharge' : 'Add Recharge'}</h3>
+        <button onclick="closeModal()" class="p-2 rounded-lg hover:bg-white/10">✕</button>
+      </div>
+      <form onsubmit="saveRecharge(event, '${id || ''}')" class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-400 mb-1.5">Person *</label>
+          ${DB.people.length === 0 ? `
+            <div class="text-amber-400 text-sm bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">️ Please add a person first in the People page.</div>
+          ` : `
+            <select name="personId" required class="input-field w-full px-4 py-2.5 rounded-xl">
+              <option value="">Select person...</option>
+              ${DB.people.map(p => `<option value="${p.id}" ${recharge && recharge.personId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}${p.phone ? ' - ' + escapeHtml(p.phone) : ''}</option>`).join('')}
+            </select>
+          `}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-gray-400 mb-1.5">Mobile Number *</label>
+            <input type="tel" name="mobile" required value="${recharge ? escapeHtml(recharge.mobile || '') : ''}" class="input-field w-full px-4 py-2.5 rounded-xl" placeholder="e.g. 9876543210" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-400 mb-1.5">Operator *</label>
+            <input type="text" name="operator" required list="operator-list" value="${recharge ? escapeHtml(recharge.operator || '') : ''}" class="input-field w-full px-4 py-2.5 rounded-xl" placeholder="e.g. Jio, Airtel, Vi" />
+            <datalist id="operator-list">
+              <option value="Jio"><option value="Airtel"><option value="Vi (Vodafone Idea)"><option value="BSNL"><option value="MTNL">
+            </datalist>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-gray-400 mb-1.5">Amount (₹) *</label>
+            <input type="number" name="amount" required min="1" step="0.01" value="${recharge ? recharge.amount : ''}" class="input-field w-full px-4 py-2.5 rounded-xl" placeholder="0.00" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-400 mb-1.5">Date *</label>
+            <input type="date" name="date" required value="${recharge ? recharge.date : todayISO()}" class="input-field w-full px-4 py-2.5 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-400 mb-1.5">Amount Paid Back (₹)</label>
+          <input type="number" name="paidBack" min="0" step="0.01" value="${recharge ? recharge.paidBack : 0}" class="input-field w-full px-4 py-2.5 rounded-xl" placeholder="0.00" />
+        </div>
+        <div>
+          <label class="block text-sm text-gray-400 mb-1.5">Notes</label>
+          <textarea name="notes" rows="2" class="input-field w-full px-4 py-2.5 rounded-xl" placeholder="Optional...">${recharge ? escapeHtml(recharge.notes || '') : ''}</textarea>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeModal()" class="flex-1 btn-ghost py-2.5 rounded-xl font-semibold">Cancel</button>
+          <button type="submit" class="flex-1 btn-primary py-2.5 rounded-xl font-semibold">${recharge ? 'Update' : 'Add Recharge'}</button>
+        </div>
+      </form>
+    </div>
+  `;
+  openModal(content);
+}
+
+function saveRecharge(e, id) {
+  e.preventDefault();
+  const form = e.target;
+  const data = {
+    personId: form.personId.value,
+    mobile: form.mobile.value.trim(),
+    operator: form.operator.value.trim(),
+    amount: parseFloat(form.amount.value) || 0,
+    date: form.date.value,
+    paidBack: parseFloat(form.paidBack.value) || 0,
+    notes: form.notes.value.trim()
+  };
+  if (!data.personId) { alert('Please select a person'); return; }
+  if (id) {
+    const idx = DB.recharges.findIndex(r => r.id === id);
+    if (idx >= 0) DB.recharges[idx] = { ...DB.recharges[idx], ...data };
+  } else {
+    DB.recharges.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
+  }
+  saveData(DB);
+  closeModal();
+  renderPage();
+}
+
+function deleteRecharge(id) {
+  if (!confirm('Delete this recharge?')) return;
+  DB.recharges = DB.recharges.filter(r => r.id !== id);
+  saveData(DB);
+  renderPage();
+}
+
+// ============ PAYMENT MODAL ============
+function openPaymentModal(id) {
+  const r = DB.recharges.find(x => x.id === id);
+  if (!r) return;
+  const person = getPersonById(r.personId);
+  const due = getDueAmount(r);
+  const content = `
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-bold gradient-text">Record Payment</h3>
+        <button onclick="closeModal()" class="p-2 rounded-lg hover:bg-white/10">✕</button>
+      </div>
+      <div class="glass rounded-xl p-4 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-gray-400">Person</span>
+          <span class="font-semibold">${person ? escapeHtml(person.name) : 'Unknown'}</span>
+        </div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-gray-400">Total Amount</span>
+          <span class="font-semibold">${fmt(r.amount)}</span>
+        </div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-gray-400">Already Paid</span>
+          <span class="font-semibold text-green-400">${fmt(r.paidBack)}</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-white/10">
+          <span class="text-gray-400">Outstanding</span>
+          <span class="font-bold text-amber-400 text-lg">${fmt(due)}</span>
+        </div>
+      </div>
+      <form onsubmit="savePayment(event, '${id}')" class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-400 mb-1.5">Payment Amount (₹)</label>
+          <input type="number" name="paymentAmount" required min="0.01" step="0.01" max="${due}" value="${due}" class="input-field w-full px-4 py-2.5 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-sm text-gray-400 mb-1.5">Payment Date</label>
+          <input type="date" name="paymentDate" required value="${todayISO()}" class="input-field w-full px-4 py-2.5 rounded-xl" />
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeModal()" class="flex-1 btn-ghost py-2.5 rounded-xl font-semibold">Cancel</button>
+          <button type="submit" class="flex-1 btn-primary py-2.5 rounded-xl font-semibold">💵 Confirm Payment</button>
+        </div>
+      </form>
+    </div>
+  `;
+  openModal(content);
+}
+
+function savePayment(e, id) {
+  e.preventDefault();
+  const form = e.target;
+  const amount = parseFloat(form.paymentAmount.value) || 0;
+  const r = DB.recharges.find(x => x.id === id);
+  if (!r) return;
+  r.paidBack = (Number(r.paidBack) || 0) + amount;
+  if (r.paidBack > r.amount) r.paidBack = r.amount;
+  saveData(DB);
+  closeModal();
+  renderPage();
+}
+
+// ============ HISTORY MODAL ============
+function openHistoryModal(personId) {
+  const person = getPersonById(personId);
+  if (!person) return;
+  const recharges = getRechargesByPerson(personId).sort((a, b) => new Date(b.date) - new Date(a.date));
+  const total = recharges.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const paid = recharges.reduce((s, r) => s + (Number(r.paidBack) || 0), 0);
+  const due = total - paid;
+
+  const content = `
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h3 class="text-2xl font-bold gradient-text">History: ${escapeHtml(person.name)}</h3>
+          <p class="text-sm text-gray-400">${escapeHtml(person.phone || '')}</p>
+        </div>
+        <button onclick="closeModal()" class="p-2 rounded-lg hover:bg-white/10">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs text-gray-400">Total</div>
+          <div class="font-bold text-lg">${fmt(total)}</div>
+        </div>
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs text-gray-400">Paid</div>
+          <div class="font-bold text-lg text-green-400">${fmt(paid)}</div>
+        </div>
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs text-gray-400">Due</div>
+          <div class="font-bold text-lg ${due > 0 ? 'text-amber-400' : 'text-green-400'}">${fmt(due)}</div>
+        </div>
+      </div>
+
+      <div class="space-y-2 max-h-96 overflow-y-auto scrollbar">
+        ${recharges.length === 0 ? `
+          <div class="text-center py-8 text-gray-500">No recharges yet</div>
+        ` : recharges.map(r => {
+          const status = getStatus(r);
+          return `
+            <div class="glass rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div class="font-medium">${escapeHtml(r.operator || '-')} · ${escapeHtml(r.mobile || '-')}</div>
+                <div class="text-xs text-gray-400">${fmtDate(r.date)}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-semibold">${fmt(r.amount)}</div>
+                <span class="status-${status.toLowerCase()} px-2 py-0.5 rounded text-xs">${status}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="mt-6 pt-6 border-t border-white/10 text-center">
+        <div class="logo-sb text-2xl">SB RECHARGES</div>
+        <div class="text-xs text-gray-400 mt-1">Trusted Mobile Recharge Partner</div>
+      </div>
+    </div>
+  `;
+  openModal(content);
+}
+
+// ============ EXPORT ============
+function exportData() {
+  const dataStr = JSON.stringify(DB, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rechargebook_backup_${todayISO()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============ INIT ============
+// Seed demo data if empty
+if (DB.people.length === 0 && DB.recharges.length === 0) {
+  DB.people = [
+    { id: uid(), name: 'Rahul Sharma', phone: '9876543210', notes: 'Regular customer', createdAt: new Date().toISOString() },
+    { id: uid(), name: 'Priya Patel', phone: '9123456780', notes: '', createdAt: new Date().toISOString() },
+    { id: uid(), name: 'Amit Kumar', phone: '9988776655', notes: 'Friend', createdAt: new Date().toISOString() }
+  ];
+  const today = todayISO();
+  DB.recharges = [
+    { id: uid(), personId: DB.people[0].id, mobile: '9876543210', operator: 'Jio', amount: 299, date: today, paidBack: 299, notes: '', createdAt: new Date().toISOString() },
+    { id: uid(), personId: DB.people[1].id, mobile: '9123456780', operator: 'Airtel', amount: 599, date: today, paidBack: 300, notes: '', createdAt: new Date().toISOString() },
+    { id: uid(), personId: DB.people[2].id, mobile: '9988776655', operator: 'Vi', amount: 719, date: today, paidBack: 0, notes: '', createdAt: new Date().toISOString() }
+  ];
+  saveData(DB);
+}
+
+renderPage();
+</script>
+</body>
+</html>
+
